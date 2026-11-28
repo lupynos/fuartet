@@ -4,6 +4,11 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
+## [3.2.2](https://github.com/lupynos/fuartet/compare/v3.2.1...v3.2.2) — 2026-11-28
+
+- Do playlistu přidána rozbalovací nápověda pro členy kapely se dvěma větami o úpravách, společném ukládání a koncertním zobrazení. Je dostupná i před přihlášením a v režimu „Na pódium“ se skryje.
+- Ověřeno: statický build včetně nápovědy a git diff --check.
+
 ## [3.2.1](https://github.com/lupynos/fuartet/compare/v3.2.0...v3.2.1) — 2026-11-28
 
 - Při nedokončeném cloudovém nastavení aplikace rozlišuje chybějící úložiště, chybějící heslo a heslo kratší než 12 znaků. Správce tak vidí konkrétní příčinu místo obecné zprávy.
