@@ -83,7 +83,9 @@ export default {
     if (!allowed) return error(403, 'Neplatný původ požadavku.');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '600' } });
     if (!['/api/session', '/api/login', '/api/logout', '/api/playlist'].includes(url.pathname)) return error(404, 'Nenalezeno.');
-    if (!env.DB || !env.PLAYLIST_PASSWORD || env.PLAYLIST_PASSWORD.length < 12) return error(503, 'Aplikace čeká na dokončení nastavení serveru.');
+    if (!env.DB) return error(503, 'Sdílené úložiště playlistu zatím není připojené.');
+    if (!env.PLAYLIST_PASSWORD) return error(503, 'Přihlášení zatím nemá nastavené heslo.');
+    if (env.PLAYLIST_PASSWORD.length < 12) return error(503, 'Nastavené heslo pro přihlášení musí mít alespoň 12 znaků.');
     if (!['GET', 'POST', 'PUT'].includes(request.method)) return error(405, 'Nepodporovaná metoda.');
     if (request.method !== 'GET' && request.headers.get('Content-Type') !== 'application/json') return error(415, 'Vyžadován JSON.');
     try {

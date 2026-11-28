@@ -27,6 +27,12 @@ test('Cloud API: CORS, password, sessions, shared data, conflicts and default hi
   };
   try {
     assert.equal((await call('session', { passwordEnv: '' })).status, 503);
+    const shortPassword = await call('session', { passwordEnv: 'short' });
+    assert.equal(shortPassword.status, 503);
+    assert.match(shortPassword.body.error, /12 znaků/);
+    const missingDatabase = await worker.fetch(new Request('https://api.example/api/session'), { PLAYLIST_PASSWORD: env.PLAYLIST_PASSWORD });
+    assert.equal(missingDatabase.status, 503);
+    assert.match((await missingDatabase.json()).error, /úložiště/);
     assert.equal((await call('playlist')).status, 401);
     assert.equal((await call('login', { origin: 'https://foreign.example', method: 'POST', body: { password: env.PLAYLIST_PASSWORD } })).status, 403);
     const options = await call('playlist', { method: 'OPTIONS' });

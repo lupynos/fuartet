@@ -4,6 +4,11 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
+## [3.2.1](https://github.com/lupynos/fuartet/compare/v3.2.0...v3.2.1) — 2026-11-28
+
+- Při nedokončeném cloudovém nastavení aplikace rozlišuje chybějící úložiště, chybějící heslo a heslo kratší než 12 znaků. Správce tak vidí konkrétní příčinu místo obecné zprávy.
+- Ověřeno integračním testem Cloudflare API včetně všech tří konfiguračních chyb.
+
 ## [3.2.0](https://github.com/lupynos/fuartet/compare/v3.1.3...v3.2.0) — 2026-11-28
 
 - Přidána aplikace `/playlist/` pro jeden společný koncertní playlist, repertoár, poznámky a BPM. Ruční ukládání a kontrola revizí chrání před přepsáním souběžných úprav.
