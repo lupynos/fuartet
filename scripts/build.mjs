@@ -14,6 +14,7 @@ html = html.replace(/^---\r?\n[\s\S]*?---\r?\n/, '')
   .replace('{{ site.time | date: "%Y-%m-%d" }}', new Date().toISOString().slice(0, 10));
 await writeFile(path.join(output, 'index.html'), html);
 await cp(path.join(root, 'files'), path.join(output, 'files'), { recursive: true });
+await cp(path.join(root, 'playlist'), path.join(output, 'playlist'), { recursive: true });
 for (const file of ['CNAME', 'favicon.ico', 'legacy-v2.html', 'test.html']) {
   await cp(path.join(root, file), path.join(output, file));
 }

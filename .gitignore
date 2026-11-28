@@ -1,3 +1,7 @@
 node_modules/
 dist/
 __pycache__/
+.playlist-local/
+dist-cloudflare/
+.dev.vars
+.wrangler/

@@ -4,6 +4,16 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
+## [3.2.0](https://github.com/lupynos/fuartet/compare/v3.1.3...v3.2.0) — 2026-11-28
+
+- Přidána aplikace `/playlist/` pro jeden společný koncertní playlist, repertoár, poznámky a BPM. Ruční ukládání a kontrola revizí chrání před přepsáním souběžných úprav.
+- Koncertní seznam má velké názvy skladeb, vlastní velikost písma, světlý/tmavý režim a režim „Na pódium“ se skrytým ovládáním. Repertoár a úpravy používají oddělené karty a zalamování dlouhých názvů.
+- Výchozí repertoár obsahuje 11 skladeb alba FuArteT, verzovaných se zdrojovým kódem. Nové skladby se doplňují bez přepsání místních úprav.
+- Přihlášení společným heslem a sdílené ukládání zajišťuje Cloudflare Worker s databází D1; rozhraní zůstává na GitHub Pages. Pro používání stačí prohlížeč. Heslo se nastavuje jako Cloudflare Secret.
+- Zachované lokální servery v Pythonu a Node.js, doplněný návod k místnímu testování i cloudovému nasazení. Soukromá data a hesla se nepublikují.
+- Ověření nasazení je samostatný krok; vydání a Git tag samy nepotvrzují funkční provoz na GitHub Pages ani Cloudflare.
+- Ověřeno: integrační testy lokálních serverů a Cloudflare API, skutečné SQL dotazy v SQLite, statický build, syntaxe skriptů a mobilní zobrazení ve světlém/tmavém režimu.
+
 ## [3.1.3](https://github.com/lupynos/fuartet/compare/v3.1.2...v3.1.3) — 2026-11-06
 
 - Acoustic používá stejné fotografické pozadí jako Electric, s krémovým překryvem a stejnou mírou průhlednosti pozadí, hlavičky, patičky a obsahových sekcí.

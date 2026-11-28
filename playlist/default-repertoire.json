@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "album": "FuArteT",
+  "artist": "Fuartet",
+  "sources": {
+    "youtube": "https://www.youtube.com/playlist?list=OLAK5uy_k9ctkGWbWeY_JekeSJ2i5MTxXuu-Xik9I",
+    "spotify": "https://open.spotify.com/artist/4vY3r5rpFUBO2jOWK9W55Y"
+  },
+  "songs": [
+    { "id": "fuartet-cesta-do-lesa-cesta-z-lesa", "name": "Cesta do Lesa Cesta z Lesa", "note": "", "bpm": "" },
+    { "id": "fuartet-song-for-nina", "name": "Song for Nina", "note": "", "bpm": "" },
+    { "id": "fuartet-whats-up", "name": "What's Up!", "note": "", "bpm": "" },
+    { "id": "fuartet-lonely-mountain", "name": "Lonely Mountain", "note": "", "bpm": "" },
+    { "id": "fuartet-hoax", "name": "Hoax", "note": "", "bpm": "" },
+    { "id": "fuartet-whos-waiting", "name": "Who's Waiting", "note": "", "bpm": "" },
+    { "id": "fuartet-public-session", "name": "Public Session", "note": "", "bpm": "" },
+    { "id": "fuartet-ginger-head", "name": "Ginger Head", "note": "", "bpm": "" },
+    { "id": "fuartet-robocops-dance", "name": "Robocop's Dance", "note": "", "bpm": "" },
+    { "id": "fuartet-nobody", "name": "Nobody", "note": "", "bpm": "" },
+    { "id": "fuartet-zelva-v-posilovne", "name": "Zelva v Posilovne", "note": "", "bpm": "" }
+  ]
+}

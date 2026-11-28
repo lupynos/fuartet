@@ -25,6 +25,10 @@ V patičce je drobná interakce **Najdi rytmus**: po čtyřech klepnutích uká�
 
 ## Náhled a údržba
 
+Aplikace na `/playlist/` má jeden společný koncertní playlist a repertoár, přístupné po přihlášení heslem. Rozhraní publikuje GitHub Pages; přihlášení a ukládání zajišťuje Cloudflare Worker s D1. Pro hráče stačí prohlížeč, bez npm a Pythonu. Nasazení popisuje [Cloudflare návod](cloudflare/playlist/README.md).
+
+Místní vývoj playlistu se spouští přes `python scripts/playlist-server.py` (Python 3.8+, bez dalších balíčků). Přihlášení, ukládání a test na telefonu popisuje [návod k playlistu](docs/PLAYLIST.md). Původní Node.js server zůstává dostupný jako alternativa; obě místní varianty používají stejná data a heslo a spouštějí se jednotlivě.
+
 Pro lokální náhled spusťte v PowerShellu z kořene projektu `.\preview.ps1` (vyžaduje Python 3.7+, bez npm a Node.js). Odkazy na obě varianty vypíše terminál. Web se čte přímo ze zdrojů: po uložení úprav stačí obnovit prohlížeč, bez buildu či restartu serveru. Ukončení: Ctrl+C. Vlastní port lze zadat pomocí `.\preview.ps1 -Port 8090`. Další možnosti a řešení problémů s přehrávači jsou v [návodu pro správu webu](docs/DEVELOPMENT.md).
 
 Na začátku `index.html` ponechte prázdný YAML front matter (dva řádky `---`). Jekyll díky němu při sestavení doplní datum do patičky. Náhledový skript front matter skryje a doplní dnešní datum i výchozí variantu z konfigurace; zdrojové soubory nemění.
@@ -41,7 +45,7 @@ Výchozí varianta je nyní **Acoustic**; Electric je dostupná přepínačem ne
 
 Favicon s monogramem „fu“ má vlastní barevnou variantu pro každý vzhled (`files/pic/favicon-electric.*` a `files/pic/favicon-acoustic.*`, SVG a ICO). Mění se spolu s přepínačem i historií prohlížeče. Bez JavaScriptu odpovídá výchozí variantě z konfigurace. Kořenový `favicon.ico` slouží jako záložní akustická ikona.
 
-Významnější úpravy označujeme Git tagem, nyní **v3.1.3**. Číslo označuje podobu webu, nikoli hudební vydání kapely. Běžné aktualizace koncertů stačí ukládat jako commity.
+Významnější úpravy označujeme Git tagem, nyní **v3.2.0**. Číslo označuje podobu webu, nikoli hudební vydání kapely. Běžné aktualizace koncertů stačí ukládat jako commity.
 
 - Opravy: zvýšit poslední číslo, například `2.1.1`.
 - Nové funkce nebo sekce: zvýšit prostřední číslo, například `2.2.0`.

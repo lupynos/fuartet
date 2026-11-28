@@ -1,0 +1,14 @@
+{
+  "name": "fuartet-playlist",
+  "main": "worker.mjs",
+  "account_id": "d5c6f5cd1788ff399fe28ddff205edb7",
+  "compatibility_date": "2026-11-28",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fuartet-playlist",
+      "database_id": "32d0c99a-6ee2-4584-a52f-39b729a53216"
+    }
+  ]
+}

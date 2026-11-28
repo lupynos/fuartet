@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f4f0e7">
+  <title>Playlist · fuARTet</title>
+  <link rel="stylesheet" href="/playlist/app.css">
+  <script src="/playlist/config.js" defer></script>
+  <script src="/playlist/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/playlist/" aria-label="fuARTet playlist">fu<span>ART</span>et <small>/ playlist</small></a><span class="local-label">PRO KAPELU</span></header>
+  <main>
+    <section id="login" class="login-card" hidden>
+      <p class="eyebrow">SPOLEČNÝ PROSTOR KAPELY</p><h1>Co dnes hrajeme?</h1><p class="muted">Přihlaste se a otevřete společný playlist.</p>
+      <form id="login-form"><label for="password">Heslo kapely</label><input id="password" type="password" autocomplete="current-password" required maxlength="1024"><button class="primary" type="submit">Otevřít playlist →</button></form>
+      <p id="login-error" role="alert"></p>
+    </section>
+    <section id="app" hidden>
+      <div class="toolbar">
+        <div class="tabs" aria-label="Zobrazení"><button id="concert" aria-pressed="true">Koncert</button><button id="edit" aria-pressed="false">Upravit</button><button id="library" aria-pressed="false">Repertoár</button></div>
+        <div class="display-tools"><button id="smaller" aria-label="Zmenšit písmo">A−</button><button id="larger" aria-label="Zvětšit písmo">A+</button><button id="theme">Tmavý režim</button><button id="logout">Odhlásit</button></div>
+      </div>
+      <div class="syncbar"><span id="status" role="status">Načítání…</span><div><button id="stage">Na pódium ↗</button><button id="reload">Načíst změny</button><button id="save" class="primary" disabled>Uložit</button></div></div>
+      <p id="message" role="alert" hidden></p>
+      <section id="playlist-view" class="paper">
+        <div class="paper-heading"><div><p class="eyebrow">fuARTet / SETLIST</p><h1 id="event-title"></h1><label id="title-label" hidden>Název akce<input id="title" maxlength="200" required></label></div><span id="song-count" class="count"></span></div>
+        <ol id="songs" class="setlist"></ol>
+        <div id="empty" class="empty" hidden><span class="empty-symbol">♫</span><h2>Pódium čeká na první skladbu.</h2><p>V repertoáru vytvořte skladby a přidejte je do playlistu.</p><button id="start-library" class="primary">Otevřít repertoár</button></div>
+        <div id="add-panel" hidden><label for="song-select">Přidat z repertoáru</label><div class="inline"><select id="song-select"></select><button id="add-song" class="primary">Přidat</button></div><p class="muted">Poznámka a BPM v playlistu se dají upravit pro tento koncert.</p></div>
+        <footer class="paper-footer"><span id="footer-text">JEDEN PLAYLIST. CELÁ KAPELA.</span><span>fuARTet</span></footer>
+      </section>
+      <section id="library-view" class="paper" hidden>
+        <p class="eyebrow">NAŠE SKLADBY</p><h1>Repertoár</h1><p class="muted">Výchozí poznámky a tempa. Již přidané skladby v playlistu se nemění.</p>
+        <form id="repertoire-form" class="song-form"><label>Název skladby<input id="new-name" maxlength="200" required></label><label>BPM<input id="new-bpm" type="number" min="20" max="400" inputmode="numeric" placeholder="—"></label><label class="wide">Výchozí poznámka<input id="new-note" maxlength="1000" placeholder="Např. začíná basa, sólo saxofon…"></label><button class="primary" type="submit">Přidat skladbu</button></form>
+        <div id="repertoire-list"></div>
+      </section>
+      <p id="wake-status" class="wake-status"></p>
+      <button id="exit-stage" hidden>Ovládání</button>
+    </section>
+    <p id="boot" class="muted">Načítání playlistu…</p>
+  </main>
+</body>
+</html>

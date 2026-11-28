@@ -8,3 +8,6 @@ exclude:
   - dist
   - package.json
   - pnpm-lock.yaml
+  - cloudflare
+  - dist-cloudflare
+  - .playlist-local
