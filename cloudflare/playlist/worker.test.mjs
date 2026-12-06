@@ -46,11 +46,16 @@ test('Cloud API: CORS, password, sessions, shared data, conflicts and default hi
     assert.equal(initial.repertoire.length, 11);
     assert(initial.repertoire.some(song => song.name === "Who's Waiting"));
     const modified = { ...initial, title: 'Koncert na webu', songs: [{ ...initial.repertoire[0], id: 'concert-1', note: 'Sólo basa', bpm: 112 }], repertoire: initial.repertoire.slice(1), defaultRepertoireIds: [] };
+    modified.songs.push({ id: 'pause', type: 'break', name: 'Pauza', note: '15 minut', bpm: '' }, { id: 'encore', type: 'encore', name: 'Přídavek', note: '', bpm: '' }, { ...initial.repertoire[0], id: 'encore-song' });
     const saved = await call('playlist', { method: 'PUT', token, body: modified });
     assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.songs, modified.songs);
     assert.equal(saved.body.defaultRepertoireIds.length, 11);
     assert.equal((await call('playlist', { method: 'PUT', token, body: modified })).status, 409);
     assert.equal((await call('playlist', { method: 'PUT', token, body: { ...saved.body, songs: [{ ...modified.songs[0], bpm: 999 }] } })).status, 400);
+    for (const invalid of [{ ...saved.body, repertoire: [modified.songs[1]] }, { ...saved.body, songs: [{ ...modified.songs[1], bpm: 120 }] }, { ...saved.body, songs: [{ ...modified.songs[0], type: 'unknown' }] }, { ...saved.body, songs: [modified.songs[2], { ...modified.songs[2], id: 'duplicate-encore' }] }]) {
+      assert.equal((await call('playlist', { method: 'PUT', token, body: invalid })).status, 400);
+    }
     assert.deepEqual((await call('playlist', { token })).body, saved.body);
     const another = (await call('login', { method: 'POST', body: { password: env.PLAYLIST_PASSWORD } })).body.token;
     assert.deepEqual((await call('playlist', { token: another })).body, saved.body);

@@ -2,6 +2,7 @@
 
 import argparse
 import copy
+import errno
 import getpass
 import hashlib
 import hmac
@@ -54,6 +55,14 @@ def valid_state(data):
             return False
         if len({item['id'] for item in items}) != len(items):
             return False
+        for item in items:
+            kind = item.get('type', 'song')
+            if kind not in ('song', 'break', 'encore'):
+                return False
+            if kind != 'song' and (key == 'repertoire' or item['bpm'] != ''):
+                return False
+    if sum(item.get('type') == 'encore' for item in data['songs']) > 1:
+        return False
     return True
 
 
@@ -89,6 +98,20 @@ def write_state(filename, state):
 
 class PlaylistServer(ThreadingHTTPServer):
     daemon_threads = True
+
+    def server_bind(self):
+        host, start_port = self.server_address
+        # Windows may reserve a range of ports (10013), even if none is in use.
+        ports = list(range(start_port, min(start_port + 11, 65536))) + [0] if start_port else [0]
+        for port in ports:
+            self.server_address = (host, port)
+            try:
+                return super().server_bind()
+            except OSError as error:
+                retryable = error.errno in (errno.EADDRINUSE, errno.EACCES, errno.EPERM)
+                retryable = retryable or getattr(error, 'winerror', None) in (10048, 10013)
+                if not retryable or port == 0:
+                    raise
 
     def __init__(self, address, directory=DEFAULT_DIRECTORY, password=None):
         self.directory = Path(directory)
@@ -154,11 +177,6 @@ class PlaylistHandler(BaseHTTPRequestHandler):
                     return self.error(405, 'Nepodporovaná metoda.')
                 body = {}
                 if self.command != 'GET':
-                    origin = self.headers.get('Origin')
-                    if origin and origin != 'http://' + self.headers.get('Host', ''):
-                        return self.error(403, 'Neplatný původ požadavku.')
-                    if self.headers.get('Content-Type') != 'application/json':
-                        return self.error(415, 'Vyžadován JSON.')
                     try:
                         length = int(self.headers.get('Content-Length', '-1'))
                     except ValueError:
@@ -167,8 +185,16 @@ class PlaylistHandler(BaseHTTPRequestHandler):
                         return self.error(400, 'Neplatná délka požadavku.')
                     if length > 2_000_000:
                         return self.error(413, 'Příliš velký playlist.')
+                    # Consume the bounded body before rejecting it. Closing with unread
+                    # request bytes can reset the socket on Windows and lose the reply.
+                    raw = self.rfile.read(length)
+                    origin = self.headers.get('Origin')
+                    if origin and origin != 'http://' + self.headers.get('Host', ''):
+                        return self.error(403, 'Neplatný původ požadavku.')
+                    if self.headers.get('Content-Type') != 'application/json':
+                        return self.error(415, 'Vyžadován JSON.')
                     try:
-                        body = json.loads(self.rfile.read(length).decode('utf-8'))
+                        body = json.loads(raw.decode('utf-8'))
                         if not isinstance(body, dict):
                             return self.error(400, 'Neplatná data.')
                     except (ValueError, UnicodeError):
@@ -269,6 +295,8 @@ def main():
         server = PlaylistServer((args.host, args.port), password=password)
     except (OSError, ValueError) as error:
         parser.exit(1, 'Server nelze spustit: {}\n'.format(error))
+    if server.server_port != args.port:
+        print('Port {} není dostupný; používám {}.'.format(args.port, server.server_port), flush=True)
     print('Playlist: http://127.0.0.1:{}/playlist/'.format(server.server_port), flush=True)
     if args.host == '0.0.0.0':
         print('Pro telefon použijte místní IPv4 adresu tohoto počítače (ipconfig).', flush=True)

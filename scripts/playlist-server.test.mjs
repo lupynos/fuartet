@@ -29,13 +29,18 @@ test('Přihlášení, sdílení, konflikty, ochrana dat a trvalé uložení', as
     assert(initial.repertoire.some(song => song.name === "Who's Waiting"));
     const track = { id: 'track-1', name: 'Zkušební skladba <script>', note: 'Sólo basa', bpm: 112 };
     const payload = { ...initial, title: 'Koncert ve dvoře', repertoire: [track], songs: [{ ...track, id: 'item-1', sourceId: track.id, bpm: 116 }] };
+    payload.songs.push({ id: 'pause', type: 'break', name: 'Pauza', note: '15 minut', bpm: '' }, { id: 'encore', type: 'encore', name: 'Přídavek', note: '', bpm: '' }, { ...track, id: 'encore-song' });
     const save = await request('/api/playlist', 'PUT', payload, cookie);
     assert.equal(save.status, 200);
     const saved = await save.json(); assert.equal(saved.revision, 1);
+    assert.deepEqual(saved.songs, payload.songs);
     assert.equal(saved.repertoire[0].bpm, 112); assert.equal(saved.songs[0].bpm, 116);
     assert.deepEqual(await (await request('/api/playlist', 'GET', undefined, secondCookie)).json(), saved);
     assert.equal((await request('/api/playlist', 'PUT', payload, secondCookie)).status, 409);
     assert.equal((await request('/api/playlist', 'PUT', { ...saved, songs: [{ ...track, bpm: 999 }] }, cookie)).status, 400);
+    for (const invalid of [{ ...saved, repertoire: [payload.songs[1]] }, { ...saved, songs: [{ ...payload.songs[1], bpm: 120 }] }, { ...saved, songs: [{ ...track, type: 'unknown' }] }, { ...saved, songs: [payload.songs[2], { ...payload.songs[2], id: 'duplicate-encore' }] }]) {
+      assert.equal((await request('/api/playlist', 'PUT', invalid, cookie)).status, 400);
+    }
     const forged = await fetch(base + '/api/playlist', { method: 'PUT', headers: { Cookie: cookie, 'Content-Type': 'application/json', Origin: 'https://foreign.example' }, body: JSON.stringify(saved) });
     assert.equal(forged.status, 403);
     await request('/api/logout', 'POST', {}, cookie);

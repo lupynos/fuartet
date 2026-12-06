@@ -15,7 +15,7 @@ python scripts\playlist-server.py
 
 Pokud používáte Windows Python Launcher, místo `python` lze použít `py -3`. Při prvním spuštění bez existujícího nastavení zadáte společné heslo (alespoň 8 znaků); při psaní se nezobrazuje. Další spuštění použijí již nastavené heslo. Připravená místní testovací instalace používá heslo `fuartet-test`.
 
-Otevřete **http://127.0.0.1:8090/playlist/**. Server ukončíte Ctrl+C. Alternativně lze před prvním spuštěním nastavit proměnnou prostředí `FUARTET_PLAYLIST_PASSWORD`. Existující heslo tato proměnná nepřepisuje.
+Otevřete adresu vypsanou serverem, obvykle **http://127.0.0.1:8090/playlist/**. Je-li port obsazený nebo zakázaný Windows (WinError 10013), server zkusí okolní porty a případně nechá dostupný port vybrat systém. Server ukončíte Ctrl+C. Alternativně lze před prvním spuštěním nastavit proměnnou prostředí `FUARTET_PLAYLIST_PASSWORD`. Existující heslo tato proměnná nepřepisuje.
 
 Port lze změnit příkazem `python scripts\playlist-server.py --port 8091`. Běžný `preview.ps1` obsluhuje pouze statický web; pro přihlášení a ukládání playlistu je nutný tento samostatný server.
 
@@ -34,8 +34,11 @@ Hodnota 0.0.0.0 je naslouchací adresa, nikoli adresa k otevření na telefonu. 
 
 - **Koncert:** souvislý seznam skladeb, BPM, poznámky. Písmo a světlý/tmavý režim se ukládají pouze v daném prohlížeči.
 - **Na pódium:** skryje ovládání a nechá prostor seznamu. Tlačítko „Ovládání“ nebo Escape jej opět zobrazí.
+- **Tisk:** nejprve otevře náhled jedné A4 přímo v aplikaci, vždy s bílým pozadím a černým písmem i při tmavém režimu. Před tiskem lze zapnout nebo vypnout poznámky, BPM a číslování a zvolit okraje, mezery mezi skladbami a maximální velikost názvů. Písmo a rozestupy se automaticky zmenší tak, aby se celý playlist včetně pauz a přídavku vešel na jednu A4 na výšku. Náhled ukáže skutečnou velikost názvů a upozorní na drobné písmo; pomůže vypnout poznámky nebo zmenšit okraje. Tlačítko **Vytisknout / uložit PDF** následně otevře tiskový dialog prohlížeče. V něm ponechte A4, měřítko 100 % a vypnutá záhlaví a zápatí. Tisk zahrnuje aktuální neuložené úpravy a nemění sdílená data. Funguje ze všech karet i přes Ctrl+P (na Macu Cmd+P); náhled zavřete tlačítkem Zavřít nebo Escape. Při extrémním množství textu, které se nevejde ani při nejmenším písmu, aplikace místo oříznutého výstupu požádá o zkrácení obsahu či skrytí poznámek.
 - **Repertoár:** vytvoření, úprava a smazání výchozích skladeb; tlačítko „Do playlistu“ vloží jejich kopii.
 - **Upravit:** název koncertu, výběr skladeb, změna pořadí tlačítky a úprava názvu, BPM i poznámky pro aktuální koncert. Stejná skladba může být v playlistu vícekrát.
+- **Pauza:** tlačítko „Pauza za skladbou“ ji vloží přímo za danou skladbu; „Přidat pauzu“ na konec vybrané části. Pauzu lze přesouvat šipkami, doplnit poznámkou (např. „15 minut“) a odebrat.
+- **Přídavek:** „Přidat přídavek“ vloží oddělovač na konec programu. V nabídce „Část playlistu“ pak zvolte, zda nové skladby z výběru i repertoáru patří do hlavního programu, nebo přídavku. Šipkami lze přesouvat i stávající skladby přes oddělovač. Přídavek může být jeden; odebrání oddělovače zachová jeho skladby. Pauzy a oddělovač se nepočítají ani nečíslují jako skladby a zobrazí se také na pódiu a v tisku. Celý playlist má limit 300 položek včetně pauz a oddělovače.
 - **Uložit:** uloží zároveň repertoár i playlist pro všechny. Úpravy provedené během ukládání zůstanou označené jako neuložené.
 - **Načíst změny:** ručně načte společnou verzi. Neuložené úpravy lze zahodit až po potvrzení. Obsah během koncertu sám nepřeskakuje.
 
@@ -60,3 +63,5 @@ Místní server zveřejňuje pouze soubory rozhraní a chráněné API. Soukromo
 `python -m unittest discover -s scripts -p test_playlist_server.py` ověřuje přihlášení včetně hesel z původního Node.js serveru, odmítnutí neoprávněného přístupu, sdílení mezi relacemi, validační chyby, souběžné ukládání, chybu zápisu, odhlášení, omezení pokusů a zachování dat po restartu.
 
 Původní Node.js server lze ověřit přes `node --test scripts/playlist-server.test.mjs`. `node scripts/build.mjs` sestavuje veřejný statický web; k lokálnímu provozu playlistu není potřeba.
+
+`npm run test:playlist` spouští testy Node.js serveru i ovládání pauz a přídavku (vložení, přesuny, výběr části programu, tiskový obsah a uložení). `npm run test:playlist-cloud` ověřuje Cloudflare API včetně zachování typů položek při ukládání. Při nasazení této funkcionality aktualizujte také Cloudflare Worker: starší verze při ukládání typy položek odstraňuje.

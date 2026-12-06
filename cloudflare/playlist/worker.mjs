@@ -9,7 +9,9 @@ const emptyState = () => ({ revision: 0, title: 'Náš příští koncert', repe
 export function validState(data) {
   const text = (value, max) => typeof value === 'string' && value.length <= max;
   const song = value => value && text(value.id, 100) && value.id.length && text(value.name, 200) && value.name.trim() && text(value.note, 1000) && (value.bpm === '' || Number.isInteger(value.bpm) && value.bpm >= 20 && value.bpm <= 400);
-  return data && Number.isSafeInteger(data.revision) && data.revision >= 0 && text(data.title, 200) && data.title.trim() && ['repertoire', 'songs'].every(key => Array.isArray(data[key]) && data[key].length <= (key === 'songs' ? 300 : 1000) && data[key].every(song) && new Set(data[key].map(s => s.id)).size === data[key].length);
+  const track = value => song(value) && (value.type === undefined || value.type === 'song');
+  const item = value => track(value) || song(value) && ['break', 'encore'].includes(value.type) && value.bpm === '';
+  return data && Number.isSafeInteger(data.revision) && data.revision >= 0 && text(data.title, 200) && data.title.trim() && ['repertoire', 'songs'].every(key => Array.isArray(data[key]) && data[key].length <= (key === 'songs' ? 300 : 1000) && data[key].every(key === 'songs' ? item : track) && new Set(data[key].map(s => s.id)).size === data[key].length) && data.songs.filter(s => s.type === 'encore').length <= 1;
 }
 
 function mergeDefaults(state) {
@@ -124,7 +126,7 @@ export default {
         if (!validState(body)) return error(400, 'Zkontrolujte názvy skladeb a tempo (20–400 BPM nebo prázdné).');
         const current = await readState(env.DB);
         if (body.revision !== current.revision) return error(409, conflict);
-        const clean = song => ({ id: song.id, name: song.name.trim(), note: song.note, bpm: song.bpm, ...(typeof song.sourceId === 'string' ? { sourceId: song.sourceId.slice(0, 100) } : {}) });
+        const clean = song => ({ id: song.id, name: song.name.trim(), note: song.note, bpm: song.bpm, ...(song.type ? { type: song.type } : {}), ...(typeof song.sourceId === 'string' ? { sourceId: song.sourceId.slice(0, 100) } : {}) });
         const next = { revision: current.revision + 1, title: body.title.trim(), repertoire: body.repertoire.map(clean), songs: body.songs.map(clean), defaultRepertoireIds: current.defaultRepertoireIds, updatedAt: new Date().toISOString() };
         const result = await env.DB.prepare('UPDATE playlist_state SET revision = ?, data = ? WHERE id = 1 AND revision = ?').bind(next.revision, JSON.stringify(next), current.revision).run();
         return result.meta.changes === 1 ? reply(200, next) : error(409, conflict);

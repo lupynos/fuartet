@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
+
+// Small DOM surface for exercising the actual UI handlers without browser dependencies.
+class Element {
+  constructor(tag = 'div') { this.tagName = tag; this.children = []; this.value = ''; this.className = ''; this.hidden = false; this.open = false; this.checked = true; this.clientHeight = 1122; this.clientWidth = 794; this.offsetWidth = 794; this.scrollHeight = 500; this.scrollWidth = 794; this.style = { setProperty() {} }; this.classList = { toggle() {}, add() {}, remove() {}, contains() { return false; } }; }
+  append(...items) { this.children.push(...items); }
+  replaceChildren(...items) { this.children = items; }
+  setAttribute() {}
+  focus() {}
+  showModal() { this.open = true; }
+  close() { this.open = false; }
+  querySelectorAll() { return this.children.flatMap(child => child.className === 'row-actions' ? child.children : child.querySelectorAll()); }
+}
+
+test('Pauzy a přídavek: vložení, přesuny, výběr části, tisk a uložení', async () => {
+  const html = readFileSync(new URL('../playlist/index.html', import.meta.url), 'utf8');
+  const nodes = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, new Element()]));
+  nodes.destination.value = 'main';
+  nodes.app.hidden = true;
+  const events = {};
+  let printCalls = 0;
+  const track = { id: 'source', name: 'Skladba', bpm: 120, note: 'Sólo' };
+  let saved = { revision: 0, title: 'Koncert', repertoire: [track], songs: [{ ...track, id: 'first' }] };
+  const context = vm.createContext({
+    document: { getElementById: id => nodes[id], createElement: tag => new Element(tag), documentElement: new Element(), body: new Element(), addEventListener() {} },
+    window: { addEventListener: (name, callback) => { events[name] = callback; }, print() { printCalls++; }, scrollTo() {} },
+    localStorage: { getItem() {}, setItem() {} }, sessionStorage: { getItem() {}, setItem() {}, removeItem() {} },
+    navigator: {}, crypto: webcrypto, requestAnimationFrame() {}, confirm: () => true,
+    getComputedStyle: () => ({ paddingTop: '45', paddingBottom: '45' }),
+    fetch: async (url, options) => {
+      if (url.endsWith('/session')) return { ok: true, json: async () => ({ authenticated: true }) };
+      if (options.method === 'PUT') saved = { ...JSON.parse(options.body), revision: saved.revision + 1 };
+      return { ok: true, json: async () => structuredClone(saved) };
+    },
+  });
+  vm.runInContext(readFileSync(new URL('../playlist/app.js', import.meta.url), 'utf8'), context);
+  await new Promise(resolve => setImmediate(resolve));
+  const state = () => JSON.parse(vm.runInContext('JSON.stringify(data)', context));
+  nodes.edit.onclick();
+  // Insert after the first track using its row action.
+  nodes.songs.children[0].querySelectorAll()[2].onclick();
+  assert.deepEqual(state().songs.map(item => item.type || 'song'), ['song', 'break']);
+  const pause = nodes.songs.children[1].children[0].children[0].children[1].children[0];
+  pause.value = '15 minut'; pause.oninput();
+  assert.equal(state().songs[1].note, '15 minut');
+  nodes.songs.children[1].querySelectorAll()[0].onclick();
+  assert.equal(state().songs[0].type, 'break');
+  nodes.addEncore = nodes['add-encore'];
+  nodes.addEncore.onclick();
+  assert.equal(nodes.destination.value, 'encore');
+  assert.equal(nodes.addEncore.disabled, true);
+  assert.equal(nodes['destination-label'].hidden, false);
+  nodes['song-select'].value = track.id;
+  nodes['add-song'].onclick();
+  assert.deepEqual(state().songs.map(item => item.type || 'song'), ['break', 'song', 'encore', 'song']);
+  nodes.destination.value = 'main'; nodes['add-song'].onclick();
+  assert.equal(state().songs[2].name, track.name);
+  assert.equal(state().songs[3].type, 'encore');
+  nodes.destination.value = 'encore';
+  nodes.library.onclick();
+  nodes['repertoire-list'].children[0].children[1].children[0].onclick();
+  assert.equal(state().songs.at(-1).name, track.name);
+  assert.equal(nodes['song-count'].textContent, '4 skladby');
+  for (const mode of ['edit', 'concert', 'library']) {
+    nodes[mode].onclick(); events.beforeprint();
+    const printed = nodes['print-view'].children[0].children[2].children;
+    assert.equal(printed.length, 6);
+    assert.equal(printed.filter(row => row.className.includes('playlist-marker')).length, 2);
+    assert.equal(printed[0].children[0].children[1].textContent, '15 minut');
+  }
+  // The first click opens the app preview; its options never edit playlist data.
+  const beforePreview = state();
+  nodes.print.onclick();
+  assert.equal(nodes['print-dialog'].open, true);
+  assert.equal(printCalls, 0);
+  nodes['print-notes'].checked = false;
+  nodes['print-bpm'].checked = false;
+  nodes['print-notes'].onchange();
+  const rowsWithoutDetails = nodes['print-view'].children[0].children[2].children;
+  assert.ok(rowsWithoutDetails.every(row => row.children.length === 1 && row.children[0].children.length === 1));
+  assert.deepEqual(state(), beforePreview);
+  nodes['print-confirm'].onclick();
+  assert.equal(printCalls, 1);
+  events.afterprint();
+  assert.ok(nodes['print-view'].children.length, 'Preview stays visible after cancelling or completing printing');
+  nodes['print-close'].onclick();
+  assert.equal(nodes['print-dialog'].open, false);
+  events.afterprint();
+  assert.equal(nodes['print-view'].children.length, 0);
+  await nodes.save.onclick();
+  assert.deepEqual(saved.songs, state().songs);
+  await nodes.reload.onclick();
+  assert.equal(state().songs[3].type, 'encore');
+  nodes.edit.onclick();
+  // Removing the divider keeps all encore tracks in the playlist.
+  nodes.songs.children[3].querySelectorAll().at(-1).onclick();
+  assert.equal(state().songs.length, 5);
+  assert.equal(nodes['destination-label'].hidden, true);
+  assert.equal(nodes.destination.value, 'main');
+  assert.equal(nodes.addEncore.disabled, false);
+  vm.runInContext("data.songs = Array.from({ length: 300 }, (_, i) => ({ id: String(i), name: 'Song', note: '', bpm: '' }))", context);
+  nodes['add-break'].onclick(); nodes.addEncore.onclick(); nodes['add-song'].onclick();
+  assert.equal(state().songs.length, 300);
+  assert.match(nodes.message.textContent, /300 položek/);
+});

@@ -1,6 +1,7 @@
 """Run: python -m unittest discover -s scripts -p test_playlist_server.py"""
 
 import http.client
+import errno
 import json
 import tempfile
 import threading
@@ -14,6 +15,38 @@ from importlib.util import module_from_spec, spec_from_file_location
 spec = spec_from_file_location('playlist_server', Path(__file__).with_name('playlist-server.py'))
 app = module_from_spec(spec)
 spec.loader.exec_module(app)
+
+
+class PortSelectionTests(unittest.TestCase):
+    def test_reserved_range_falls_back_to_os_selected_port(self):
+        server = object.__new__(app.PlaylistServer)
+        server.server_address = ('127.0.0.1', 8090)
+        denied = OSError(errno.EACCES, 'Reserved port')
+        denied.winerror = 10013
+        attempted = []
+        def bind():
+            attempted.append(server.server_address[1])
+            if server.server_address[1]:
+                raise denied
+        with patch.object(app.ThreadingHTTPServer, 'server_bind', side_effect=bind):
+            server.server_bind()
+        self.assertEqual(attempted, list(range(8090, 8101)) + [0])
+
+    def test_other_errors_are_not_retried(self):
+        server = object.__new__(app.PlaylistServer)
+        server.server_address = ('127.0.0.1', 8090)
+        with patch.object(app.ThreadingHTTPServer, 'server_bind', side_effect=OSError(errno.EADDRNOTAVAIL, 'Invalid host')) as bind:
+            with self.assertRaises(OSError):
+                server.server_bind()
+        self.assertEqual(bind.call_count, 1)
+
+    def test_ephemeral_port_failure_is_not_retried(self):
+        server = object.__new__(app.PlaylistServer)
+        server.server_address = ('127.0.0.1', 0)
+        with patch.object(app.ThreadingHTTPServer, 'server_bind', side_effect=OSError(errno.EACCES, 'Denied')) as bind:
+            with self.assertRaises(OSError):
+                server.server_bind()
+        self.assertEqual(bind.call_count, 1)
 
 
 class PlaylistTests(unittest.TestCase):
@@ -73,11 +106,16 @@ class PlaylistTests(unittest.TestCase):
         self.assertTrue(all(song['bpm'] == '' and song['note'] == '' for song in initial['repertoire']))
         track = {'id': 'track-1', 'name': 'Žluťoučká skladba <script>', 'note': 'Začíná basa', 'bpm': 112}
         payload = dict(initial, title='Koncert ve dvoře', repertoire=[track], songs=[dict(track, id='item-1', bpm=116)])
+        payload['songs'].extend([
+            {'id': 'pause', 'type': 'break', 'name': 'Pauza', 'note': '15 minut', 'bpm': ''},
+            {'id': 'encore', 'type': 'encore', 'name': 'Přídavek', 'note': '', 'bpm': ''},
+            dict(track, id='encore-song')])
         # Two real request threads must never both save the same revision.
         with ThreadPoolExecutor(max_workers=2) as executor:
             results = list(executor.map(lambda cookie: self.request('/api/playlist', 'PUT', payload, cookie), [first, second]))
         self.assertEqual(sorted(result[0] for result in results), [200, 409])
         saved = next(result[2] for result in results if result[0] == 200)
+        self.assertEqual(saved['songs'], payload['songs'])
         self.assertEqual(saved['repertoire'][0]['bpm'], 112)
         self.assertEqual(saved['songs'][0]['bpm'], 116)
         self.assertEqual(self.request('/api/playlist', cookie=second)[2], saved)
@@ -133,6 +171,12 @@ class PlaylistTests(unittest.TestCase):
         self.assertEqual(self.request('/api/playlist', 'PUT', dict(initial, title='  '), cookie)[0], 400)
         for bpm in [True, 999, 20.5, None]:
             invalid = dict(initial, songs=[{'id': 'a', 'name': 'Song', 'note': '', 'bpm': bpm}])
+            self.assertEqual(self.request('/api/playlist', 'PUT', invalid, cookie)[0], 400)
+        marker = {'id': 'pause', 'type': 'break', 'name': 'Pauza', 'note': '', 'bpm': ''}
+        for invalid in [dict(initial, repertoire=[marker]),
+                        dict(initial, songs=[dict(marker, bpm=120)]),
+                        dict(initial, songs=[dict(marker, type='unknown')]),
+                        dict(initial, songs=[dict(marker, type='encore'), dict(marker, id='second', type='encore')])]:
             self.assertEqual(self.request('/api/playlist', 'PUT', invalid, cookie)[0], 400)
         self.assertEqual(self.request('/api/logout', 'POST', {}, cookie)[0], 200)
         self.assertEqual(self.request('/api/playlist', cookie=cookie)[0], 401)

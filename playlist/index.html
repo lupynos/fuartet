@@ -27,13 +27,18 @@
         <div class="tabs" aria-label="Zobrazení"><button id="concert" aria-pressed="true">Koncert</button><button id="edit" aria-pressed="false">Upravit</button><button id="library" aria-pressed="false">Repertoár</button></div>
         <div class="display-tools"><button id="smaller" aria-label="Zmenšit písmo">A−</button><button id="larger" aria-label="Zvětšit písmo">A+</button><button id="theme">Tmavý režim</button><button id="logout">Odhlásit</button></div>
       </div>
-      <div class="syncbar"><span id="status" role="status">Načítání…</span><div><button id="stage">Na pódium ↗</button><button id="reload">Načíst změny</button><button id="save" class="primary" disabled>Uložit</button></div></div>
+      <div class="syncbar"><span id="status" role="status">Načítání…</span><div><button id="print" type="button">Tisk</button><button id="stage">Na pódium ↗</button><button id="reload">Načíst změny</button><button id="save" class="primary" disabled>Uložit</button></div></div>
       <p id="message" role="alert" hidden></p>
       <section id="playlist-view" class="paper">
         <div class="paper-heading"><div><p class="eyebrow">fuARTet / SETLIST</p><h1 id="event-title"></h1><label id="title-label" hidden>Název akce<input id="title" maxlength="200" required></label></div><span id="song-count" class="count"></span></div>
         <ol id="songs" class="setlist"></ol>
         <div id="empty" class="empty" hidden><span class="empty-symbol">♫</span><h2>Pódium čeká na první skladbu.</h2><p>V repertoáru vytvořte skladby a přidejte je do playlistu.</p><button id="start-library" class="primary">Otevřít repertoár</button></div>
-        <div id="add-panel" hidden><label for="song-select">Přidat z repertoáru</label><div class="inline"><select id="song-select"></select><button id="add-song" class="primary">Přidat</button></div><p class="muted">Poznámka a BPM v playlistu se dají upravit pro tento koncert.</p></div>
+        <div id="add-panel" hidden>
+          <label id="destination-label" for="destination" hidden>Část playlistu<select id="destination"><option value="main">Hlavní program</option><option value="encore">Přídavek</option></select></label>
+          <label for="song-select">Přidat z repertoáru</label><div class="inline"><select id="song-select"></select><button id="add-song" class="primary">Přidat</button></div>
+          <div class="row-actions"><button id="add-break" type="button">＋ Přidat pauzu</button><button id="add-encore" type="button">＋ Přidat přídavek</button></div>
+          <p class="muted">Pauzu můžete vložit také přímo za skladbu a přesunout šipkami. Přídavek oddělí závěrečné skladby; vyberte část playlistu, do které přidáváte. Odebrání oddělovače ponechá skladby v playlistu.</p>
+        </div>
         <footer class="paper-footer"><span id="footer-text">JEDEN PLAYLIST. CELÁ KAPELA.</span><span>fuARTet</span></footer>
       </section>
       <section id="library-view" class="paper" hidden>
@@ -41,6 +46,25 @@
         <form id="repertoire-form" class="song-form"><label>Název skladby<input id="new-name" maxlength="200" required></label><label>BPM<input id="new-bpm" type="number" min="20" max="400" inputmode="numeric" placeholder="—"></label><label class="wide">Výchozí poznámka<input id="new-note" maxlength="1000" placeholder="Např. začíná basa, sólo saxofon…"></label><button class="primary" type="submit">Přidat skladbu</button></form>
         <div id="repertoire-list"></div>
       </section>
+      <dialog id="print-dialog" class="print-dialog" aria-labelledby="print-heading">
+        <div class="print-dialog-heading"><h2 id="print-heading">Náhled tisku</h2><button id="print-close" type="button" aria-label="Zavřít náhled tisku">Zavřít</button></div>
+        <div class="print-layout">
+          <div class="print-settings">
+            <p>Jedna A4 na výšku. Vždy černě na bílém.</p>
+            <label for="print-font">Maximální velikost názvů<select id="print-font"><option value="18">18 bodů</option><option value="24" selected>24 bodů</option><option value="30">30 bodů</option><option value="36">36 bodů</option></select></label>
+            <label for="print-margin">Okraje papíru<select id="print-margin"><option value="8">Úzké · 8 mm</option><option value="12" selected>Běžné · 12 mm</option><option value="16">Širší · 16 mm</option></select></label>
+            <label for="print-spacing">Mezery mezi skladbami<select id="print-spacing"><option value="compact">Kompaktní</option><option value="normal" selected>Běžné</option><option value="airy">Vzdušné</option></select></label>
+            <label class="print-check"><input id="print-notes" type="checkbox" checked> Poznámky</label>
+            <label class="print-check"><input id="print-bpm" type="checkbox" checked> BPM</label>
+            <label class="print-check"><input id="print-numbers" type="checkbox" checked> Čísla skladeb</label>
+            <p id="print-fit-status" role="status" aria-live="polite"></p>
+            <button id="print-confirm" class="primary" type="button">Vytisknout / uložit PDF</button>
+            <p class="print-hint">Písmo se automaticky zmenší, aby se celý playlist vešel na jednu A4. V tiskovém dialogu ponechte A4, měřítko 100 % a vypněte záhlaví a zápatí.</p>
+            <p class="print-hint">Tisk zahrnuje i neuložené úpravy. Uložený playlist se nemění.</p>
+          </div>
+          <div class="print-preview-area"><div id="print-preview-frame"><section id="print-view" aria-label="Playlist pro tisk"></section></div></div>
+        </div>
+      </dialog>
       <p id="wake-status" class="wake-status"></p>
       <button id="exit-stage" hidden>Ovládání</button>
     </section>

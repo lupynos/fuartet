@@ -42,7 +42,9 @@ export function createPlaylistServer({ directory = path.join(root, '.playlist-lo
   function valid(data) {
     const str = (v, max) => typeof v === 'string' && v.length <= max;
     const song = s => s && str(s.id, 100) && s.id.length && str(s.name, 200) && s.name.trim() && str(s.note, 1000) && (s.bpm === '' || Number.isInteger(s.bpm) && s.bpm >= 20 && s.bpm <= 400);
-    return data && Number.isInteger(data.revision) && str(data.title, 200) && data.title.trim() && Array.isArray(data.repertoire) && data.repertoire.length <= 1000 && data.repertoire.every(song) && new Set(data.repertoire.map(s => s.id)).size === data.repertoire.length && Array.isArray(data.songs) && data.songs.length <= 300 && data.songs.every(song) && new Set(data.songs.map(s => s.id)).size === data.songs.length;
+    const track = s => song(s) && (s.type === undefined || s.type === 'song');
+    const item = s => track(s) || song(s) && ['break', 'encore'].includes(s.type) && s.bpm === '';
+    return data && Number.isInteger(data.revision) && str(data.title, 200) && data.title.trim() && Array.isArray(data.repertoire) && data.repertoire.length <= 1000 && data.repertoire.every(track) && new Set(data.repertoire.map(s => s.id)).size === data.repertoire.length && Array.isArray(data.songs) && data.songs.length <= 300 && data.songs.every(item) && data.songs.filter(s => s.type === 'encore').length <= 1 && new Set(data.songs.map(s => s.id)).size === data.songs.length;
   }
   const defaults = JSON.parse(readFileSync(path.join(root, 'playlist/default-repertoire.json'), 'utf8')).songs;
   if (!valid({ revision: 0, title: 'Repertoár', repertoire: defaults, songs: [] })) throw new Error('Výchozí repertoár obsahuje neplatné skladby.');

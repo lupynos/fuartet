@@ -4,6 +4,15 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
+## [3.3.0](https://github.com/lupynos/fuartet/compare/v3.2.2...v3.3.0) — 2026-12-06
+
+- Playlist podporuje pauzy s poznámkami, vložení přímo za skladbu a přesouvání. Závěrečný přídavek odděluje vlastní část programu s výběrem cíle pro přidávané skladby. Pauzy a oddělovač jsou viditelné i na pódiu a v tisku, bez číslování a započítání mezi skladby. Ukládání podporují Cloudflare i oba lokální servery.
+- Ověřeno: test ovládání pauz a přídavku včetně přesunů, výběru části, tiskového obsahu a limitu položek; integrační testy ukládání a validace Cloudflare, Node.js a Python serveru. Ve skutečném Chromu ověřeno přihlášení, vložení a přesun pauzy s poznámkou, přidání přídavku, uložení a opětovné načtení, režim Na pódium a mobilní zobrazení 375 px bez vodorovného přetékání.
+- Tisk playlistu i Ctrl+P nejprve otevřou náhled v aplikaci. Náhled i tisk používají bílé pozadí a černý text bez ohledu na motiv. Volby zahrnují poznámky, BPM, číslování, okraje, mezery a maximální velikost názvů. Obsah se automaticky přizpůsobí na jednu A4 na výšku; výsledná velikost písma je uvedena v náhledu s upozorněním na drobný tisk. Tisk zahrnuje neuložené úpravy ze všech karet, zachovává pauzy i přídavek a nemění sdílená data. Následuje tisk nebo export do PDF v dialogu prohlížeče.
+- Ověřeno: test ovládání náhledu, voleb a zachování dat; skutečný Chrome s tmavým motivem, černým textem a bílým náhledem, mobilní šířka 375 px bez přetékání a jednostránkový PDF výstup pro 28 skladeb s pauzou a přídavkem i 100 skladeb s poznámkami; syntaxe JavaScriptu, statický build a git diff --check. Fyzický tisk a jiné prohlížeče nebyly ověřeny.
+- Místní Python server přeskočí obsazené nebo Windows zakázané porty (WinError 10013); při nedostupnosti okolních portů nechá dostupný port vybrat systém a vypíše skutečný odkaz. Při odmítnutí požadavku nejprve přečte omezené tělo, aby Windows nezrušil spojení před doručením chybové odpovědi.
+- Ověřeno: všechny 4 testy Node.js / Cloudflare / ovládání playlistu a všech 7 Python testů včetně výběru portu; oba buildy a kontrola diffu. Nasazení rozhraní vyžaduje také aktualizaci Cloudflare Workeru pro ukládání typů pauza a přídavek.
+
 ## [3.2.2](https://github.com/lupynos/fuartet/compare/v3.2.1...v3.2.2) — 2026-11-28
 
 - Do playlistu přidána rozbalovací nápověda pro členy kapely se dvěma větami o úpravách, společném ukládání a koncertním zobrazení. Je dostupná i před přihlášením a v režimu „Na pódium“ se skryje.
