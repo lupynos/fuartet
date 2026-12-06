@@ -4,6 +4,9 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
+- Nápověda přímo v playlistu doplněna o vkládání a přesouvání pauz, přídavek a výběr části programu, tiskový náhled, volby tisku a automatické přizpůsobení na jednu A4. Vysvětluje také tisk do PDF a zacházení s neuloženými úpravami.
+- Ověřeno: statický build včetně rozšířené nápovědy a git diff --check.
+
 ## [3.3.0](https://github.com/lupynos/fuartet/compare/v3.2.2...v3.3.0) — 2026-12-06
 
 - Playlist podporuje pauzy s poznámkami, vložení přímo za skladbu a přesouvání. Závěrečný přídavek odděluje vlastní část programu s výběrem cíle pro přidávané skladby. Pauzy a oddělovač jsou viditelné i na pódiu a v tisku, bez číslování a započítání mezi skladby. Ukládání podporují Cloudflare i oba lokální servery.
