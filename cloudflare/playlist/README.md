@@ -1,3 +1,7 @@
+# Archiv předchozího řešení
+
+Aktuální verze ukládá JSON přes GitHub API. Použijte [nový návod](../../docs/PLAYLIST-GITHUB.md), včetně ručního zrušení Workeru a databáze D1. Následující dokumentace popisuje původní nasazení.
+
 # Produkční playlist: GitHub Pages + Cloudflare
 
 Rozhraní je na `https://fuartet.cz/playlist/` (GitHub Pages), API na `https://fuartet-playlist.lukas-macur.workers.dev` (Cloudflare Worker), společný stav v databázi D1. Pro používání stačí prohlížeč; žádný místní Node.js, npm ani Python neběží.

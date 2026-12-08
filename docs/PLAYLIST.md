@@ -1,6 +1,6 @@
 # Playlist – první lokální verze
 
-Produkční varianta používá GitHub Pages pro rozhraní a Cloudflare Worker + D1 pro přihlášení a ukládání. Na telefonu ani počítači hráčů nepotřebuje npm, Python ani běžící místní server. Postup nasazení popisuje [Cloudflare návod](../cloudflare/playlist/README.md). Následující postup slouží k místnímu vývoji.
+Produkční varianta používá GitHub Pages pro rozhraní a JSON soubor v GitHub repozitáři pro ukládání přes GitHub API. Přihlašuje se omezeným GitHub tokenem. Na telefonu ani počítači hráčů nepotřebuje npm, Python ani běžící místní server. Postup nasazení popisuje [návod pro GitHub ukládání](PLAYLIST-GITHUB.md). Následující postup slouží k místnímu vývoji.
 
 Samostatná aplikace pro jeden společný playlist, repertoár a koncertní zobrazení na telefonu nebo tabletu. Stačí **Python 3.8+**, bez instalace dalších balíčků a bez Node.js.
 
@@ -56,7 +56,7 @@ Data se ukládají na počítači, kde běží server, do ignorované složky `.
 
 Pro změnu zapomenutého hesla zastavte server, odstraňte pouze `.playlist-local/credentials.json` a spusťte jej znovu s novým heslem. Playlist tím nezmizí.
 
-Místní server zveřejňuje pouze soubory rozhraní a chráněné API. Soukromou složku, serverové skripty ani repozitář neservíruje. Na místních adresách `playlist/config.js` volí místní API, na veřejném webu Cloudflare API.
+Místní server zveřejňuje pouze soubory rozhraní a chráněné API. Soukromou složku, serverové skripty ani repozitář neservíruje. Na místních adresách `playlist/config.js` volí místní API, na veřejném webu GitHub API.
 
 ## Ověření
 
@@ -64,4 +64,4 @@ Místní server zveřejňuje pouze soubory rozhraní a chráněné API. Soukromo
 
 Původní Node.js server lze ověřit přes `node --test scripts/playlist-server.test.mjs`. `node scripts/build.mjs` sestavuje veřejný statický web; k lokálnímu provozu playlistu není potřeba.
 
-`npm run test:playlist` spouští testy Node.js serveru i ovládání pauz a přídavku (vložení, přesuny, výběr části programu, tiskový obsah a uložení). `npm run test:playlist-cloud` ověřuje Cloudflare API včetně zachování typů položek při ukládání. Při nasazení této funkcionality aktualizujte také Cloudflare Worker: starší verze při ukládání typy položek odstraňuje.
+`npm run test:playlist` spouští testy Node.js serveru, GitHub adaptéru i ovládání pauz a přídavku s místním i GitHub úložištěm (vložení, přesuny, výběr části programu, tiskový obsah a uložení). `npm run test:playlist-cloud` zůstává testem archivního Cloudflare řešení, které veřejný web již nepoužívá.

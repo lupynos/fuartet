@@ -8,6 +8,7 @@
   <title>Playlist · fuARTet</title>
   <link rel="stylesheet" href="/playlist/app.css">
   <script src="/playlist/config.js" defer></script>
+  <script src="/playlist/github-storage.js" defer></script>
   <script src="/playlist/app.js" defer></script>
 </head>
 <body>
@@ -15,13 +16,20 @@
   <main>
     <details class="playlist-help">
       <summary>Nápověda</summary>
-      <p>Přihlaste se heslem kapely, v <strong>Repertoáru</strong> přidejte skladby do playlistu a v <strong>Upravit</strong> nastavte název akce, pořadí, poznámky a BPM; změny potvrďte tlačítkem <strong>Uložit</strong>, aby je viděla celá kapela. Před hraním klepněte na <strong>Načíst změny</strong>, nastavte si velikost písma a světlý či tmavý režim a tlačítkem <strong>Na pódium</strong> zobrazte seznam bez ovládání.</p>
+      <p><span id="login-help">Přihlaste se GitHub tokenem</span>, v <strong>Repertoáru</strong> přidejte skladby do playlistu a v <strong>Upravit</strong> nastavte název akce, pořadí, poznámky a BPM; změny potvrďte tlačítkem <strong>Uložit</strong>, aby je viděla celá kapela. Před hraním klepněte na <strong>Načíst změny</strong>, nastavte si velikost písma a světlý či tmavý režim a tlačítkem <strong>Na pódium</strong> zobrazte seznam bez ovládání.</p>
       <p><strong>Pauzy a přídavek:</strong> V kartě <strong>Upravit</strong> vložte pauzu tlačítkem <strong>Přidat pauzu</strong> nebo přímo za vybranou skladbu tlačítkem <strong>Pauza za skladbou</strong>. Doplňte poznámku, například délku přestávky, a šipkami upravte její místo. Tlačítko <strong>Přidat přídavek</strong> oddělí závěrečnou část programu; v nabídce <strong>Část playlistu</strong> pak zvolte, zda skladby přidáváte do hlavního programu, nebo do přídavku. Pauzy a oddělovač přídavku se nečíslují ani nepočítají mezi skladby. Jejich odebrání ponechá ostatní skladby v playlistu. Změny nezapomeňte <strong>Uložit</strong>.</p>
       <p><strong>Tisk:</strong> Tlačítko <strong>Tisk</strong> nebo Ctrl+P (na Macu Cmd+P) nejprve otevře náhled v aplikaci. V něm můžete zapnout či vypnout poznámky, BPM a číslování a nastavit okraje, mezery a maximální velikost názvů. Celý playlist včetně pauz a přídavku se automaticky přizpůsobí na <strong>jednu A4 na výšku</strong>, vždy s bílým pozadím a černým písmem. Náhled ukáže výslednou velikost názvů; pokud je písmo příliš malé, zkuste skrýt poznámky nebo zmenšit okraje. Tlačítkem <strong>Vytisknout / uložit PDF</strong> otevřete tiskový dialog prohlížeče; ponechte A4, měřítko 100 % a vypnutá záhlaví a zápatí. Tisk zahrnuje i neuložené úpravy, ale sám je neukládá. Náhled zavřete tlačítkem <strong>Zavřít</strong> nebo klávesou Escape.</p>
     </details>
     <section id="login" class="login-card" hidden>
-      <p class="eyebrow">SPOLEČNÝ PROSTOR KAPELY</p><h1>Co dnes hrajeme?</h1><p class="muted">Přihlaste se a otevřete společný playlist.</p>
-      <form id="login-form"><label for="password">Heslo kapely</label><input id="password" type="password" autocomplete="current-password" required maxlength="1024"><button class="primary" type="submit">Otevřít playlist →</button></form>
+      <p class="eyebrow">SPOLEČNÝ PROSTOR KAPELY</p><h1>Co dnes hrajeme?</h1><p id="login-description" class="muted">Přihlaste se a otevřete společný playlist.</p>
+      <form id="login-form">
+        <div id="github-settings" hidden>
+          <label for="github-repository">Datový repozitář (vlastník/název)</label><input id="github-repository" autocomplete="off" placeholder="lupynos/fuartet-playlist">
+          <label for="github-branch">Větev</label><input id="github-branch" autocomplete="off" placeholder="main">
+          <label for="github-path">Soubor</label><input id="github-path" autocomplete="off" placeholder="playlist.json">
+        </div>
+        <label id="password-label" for="password">Heslo kapely</label><input id="password" type="password" autocomplete="current-password" required maxlength="1024"><button class="primary" type="submit">Otevřít playlist →</button></form>
+      <p id="github-help" class="muted" hidden>Token platí pro vybraný repozitář s oprávněním Contents: read and write. Zůstává v této kartě; na sdíleném zařízení se vždy odhlaste. <a href="https://github.com/lupynos/fuartet/blob/main/docs/PLAYLIST-GITHUB.md" target="_blank" rel="noopener noreferrer">Nastavení úložiště</a></p>
       <p id="login-error" role="alert"></p>
     </section>
     <section id="app" hidden>

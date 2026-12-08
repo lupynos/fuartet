@@ -25,7 +25,7 @@ V patičce je drobná interakce **Najdi rytmus**: po čtyřech klepnutích uká�
 
 ## Náhled a údržba
 
-Aplikace na `/playlist/` má jeden společný koncertní playlist a repertoár, přístupné po přihlášení heslem. Rozhraní publikuje GitHub Pages; přihlášení a ukládání zajišťuje Cloudflare Worker s D1. Pro hráče stačí prohlížeč, bez npm a Pythonu. Nasazení popisuje [Cloudflare návod](cloudflare/playlist/README.md).
+Aplikace na `/playlist/` má jeden společný koncertní playlist a repertoár, uložené v JSON souboru v samostatném GitHub repozitáři. Rozhraní publikuje GitHub Pages; přístup a ukládání zajišťuje přímo GitHub API s tokenem omezeným na datový repozitář. Pro hráče stačí prohlížeč, bez npm a Pythonu. První nastavení i ruční zrušení původního Cloudflare popisuje [návod pro GitHub ukládání](docs/PLAYLIST-GITHUB.md).
 
 Místní vývoj playlistu se spouští přes `python scripts/playlist-server.py` (Python 3.8+, bez dalších balíčků). Přihlášení, ukládání a test na telefonu popisuje [návod k playlistu](docs/PLAYLIST.md). Původní Node.js server zůstává dostupný jako alternativa; obě místní varianty používají stejná data a heslo a spouštějí se jednotlivě.
 

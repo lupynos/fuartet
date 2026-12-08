@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "playlist": "node scripts/playlist-server.mjs",
-    "test:playlist": "node --test scripts/playlist-server.test.mjs scripts/playlist-ui.test.mjs",
+    "test:playlist": "node --test scripts/playlist-server.test.mjs scripts/playlist-ui.test.mjs scripts/playlist-github.test.mjs",
     "test:playlist-cloud": "node --test cloudflare/playlist/worker.test.mjs",
     "build:playlist-worker": "node scripts/build-playlist-worker.mjs"
   }
