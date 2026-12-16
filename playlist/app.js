@@ -1,17 +1,6 @@
 const $ = id => document.getElementById(id);
 const apiBase = window.FUARTET_PLAYLIST_API || '';
-const github = window.FUARTET_PLAYLIST_GITHUB ? window.createGitHubPlaylist(window.FUARTET_PLAYLIST_GITHUB) : null;
-if (github) {
-  $('github-settings').hidden = false;
-  $('password-label').textContent = 'GitHub token';
-  $('password').autocomplete = 'off';
-  $('login-description').textContent = 'Otevřete společný playlist tokenem pro datový repozitář.';
-  const settings = github.settings();
-  for (const key of ['repository', 'branch', 'path']) $('github-' + key).value = settings[key] || '';
-  $('github-help').hidden = false;
-} else {
-  $('login-help').textContent = 'Přihlaste se heslem kapely';
-}
+try { sessionStorage.removeItem('fuartet-github-session'); } catch {}
 let sessionToken = '';
 try { sessionToken = sessionStorage.getItem('fuartet-session') || ''; } catch {}
 function rememberSession(token = '') { sessionToken = token; try { if (token) sessionStorage.setItem('fuartet-session', token); else sessionStorage.removeItem('fuartet-session'); } catch {} }
@@ -26,15 +15,11 @@ function setTheme(dark) { document.body.classList.toggle('dark', dark); $('theme
 setTheme(pref('fuartet-theme', 'light') === 'dark');
 function message(text = '') { $('message').textContent = text; $('message').hidden = !text; }
 async function api(url, method = 'GET', body) {
-  if (github) {
-    try { return await github.api(url, method, body); }
-    catch (error) { if (error.status === 401) showLogin(); throw error; }
-  }
   let response;
   try { response = await fetch(`${apiBase}/api/${url}`, { method, headers: { ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }), ...(apiBase && sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }); }
-  catch { throw new Error('Server není dostupný. Zkontrolujte připojení a spuštění místního serveru. Neuložené úpravy zůstaly na obrazovce.'); }
+  catch { throw new Error('Server není dostupný. Zkontrolujte připojení. Neuložené úpravy zůstaly na obrazovce.'); }
   let value;
-  try { value = await response.json(); } catch { throw new Error('Server aplikace není dostupný. Spusťte python scripts/playlist-server.py a otevřete adresu, kterou vypíše.'); }
+  try { value = await response.json(); } catch { throw new Error(apiBase ? 'Server playlistu nevrátil platnou odpověď.' : 'Server aplikace není dostupný. Spusťte python scripts/playlist-server.py a otevřete adresu, kterou vypíše.'); }
   if (!response.ok) {
     if (response.status === 401 && url !== 'login') { rememberSession(); showLogin(); }
     throw new Error(value.error || 'Požadavek se nezdařil.');
@@ -215,7 +200,7 @@ async function updateWake() {
   try { if (!wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; $('wake-status').textContent = 'Displej se může zhasnout podle nastavení zařízení.'; }); } $('wake-status').textContent = 'Koncertní režim · displej zůstává rozsvícený'; }
   catch { $('wake-status').textContent = 'Udržení displeje není dostupné. Upravte dobu zhasnutí v zařízení.'; }
 }
-$('login-form').onsubmit = async event => { event.preventDefault(); const submit = event.submitter; submit.disabled = true; $('login-error').textContent = ''; try { await api('login', 'POST', github ? { token: $('password').value, repository: $('github-repository').value, branch: $('github-branch').value, path: $('github-path').value } : { password: $('password').value }); $('password').value = ''; if (data && dirty) { $('login').hidden = true; $('app').hidden = false; render(); message('Přihlášení obnoveno. Vaše neuložené úpravy zůstaly zachovány.'); } else await load(); } catch (error) { $('login-error').textContent = error.message; } finally { submit.disabled = false; } };
+$('login-form').onsubmit = async event => { event.preventDefault(); const submit = event.submitter; submit.disabled = true; $('login-error').textContent = ''; try { await api('login', 'POST', { password: $('password').value }); $('password').value = ''; if (data && dirty) { $('login').hidden = true; $('app').hidden = false; render(); message('Přihlášení obnoveno. Vaše neuložené úpravy zůstaly zachovány.'); } else await load(); } catch (error) { $('login-error').textContent = error.message; } finally { submit.disabled = false; } };
 for (const name of ['concert', 'edit', 'library']) $(name).onclick = () => { mode = name; message(); render(); };
 $('start-library').onclick = () => { mode = 'library'; render(); $('new-name').focus(); };
 $('title').oninput = () => { data.title = $('title').value; changed(); };

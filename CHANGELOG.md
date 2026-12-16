@@ -4,12 +4,7 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
-- Veřejný playlist používá JSON v datovém GitHub repozitáři a GitHub Contents API místo Cloudflare Workeru a D1. Přihlášení omezeným tokenem, ruční načítání a kontrola SHA chrání souběžné úpravy. Zachováno ovládání, repertoár, pauzy, přídavek a tisk; místní servery zůstávají dostupné.
-- Doplněn počáteční JSON bez koncertních dat, návod na soukromý datový repozitář a token i ruční zrušení Cloudflare. Data z Cloudflare se nepřenášejí.
-- Ověřeno: 9 testů Node.js (GitHub adaptér, UI s oběma úložišti, místní server a archivní Cloudflare API), syntaxe JavaScriptu, statický build a git diff --check. Ostrý GitHub repozitář ani nasazení touto kontrolou ověřeny nejsou; Python testy nebyly spuštěny, protože místní Python není dostupný.
-
-- Nápověda přímo v playlistu doplněna o vkládání a přesouvání pauz, přídavek a výběr části programu, tiskový náhled, volby tisku a automatické přizpůsobení na jednu A4. Vysvětluje také tisk do PDF a zacházení s neuloženými úpravami.
-- Ověřeno: statický build včetně rozšířené nápovědy a git diff --check.
+- Přihlášení společným heslem a ukládání aktuálního playlistu s repertoárem do Cloudflare D1. Číslo revize chrání souběžné úpravy. Pro přenos existujícího JSON je k dispozici jednorázový postup.
 
 ## [3.3.0](https://github.com/lupynos/fuartet/compare/v3.2.2...v3.3.0) — 2026-12-06
 

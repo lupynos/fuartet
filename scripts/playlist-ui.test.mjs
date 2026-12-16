@@ -16,7 +16,7 @@ class Element {
   querySelectorAll() { return this.children.flatMap(child => child.className === 'row-actions' ? child.children : child.querySelectorAll()); }
 }
 
-for (const backend of ['local', 'github']) test(`Pauzy a přídavek (${backend}): vložení, přesuny, výběr části, tisk a uložení`, async () => {
+for (const backend of ['local', 'cloud']) test(`Pauzy a přídavek (${backend}): vložení, přesuny, výběr části, tisk a uložení`, async () => {
   const html = readFileSync(new URL('../playlist/index.html', import.meta.url), 'utf8');
   const nodes = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, new Element()]));
   nodes.destination.value = 'main';
@@ -27,28 +27,25 @@ for (const backend of ['local', 'github']) test(`Pauzy a přídavek (${backend})
   let saved = { revision: 0, title: 'Koncert', repertoire: [track], songs: [{ ...track, id: 'first' }] };
   const context = vm.createContext({
     document: { getElementById: id => nodes[id], createElement: tag => new Element(tag), documentElement: new Element(), body: new Element(), addEventListener() {} },
-    window: { FUARTET_PLAYLIST_GITHUB: backend === 'github' ? { repository: 'band/data', branch: 'main', path: 'playlist.json' } : null, addEventListener: (name, callback) => { events[name] = callback; }, print() { printCalls++; }, scrollTo() {} },
-    localStorage: { getItem() {}, setItem() {} }, sessionStorage: { getItem(key) { if (backend === 'github' && key === 'fuartet-github-session') return JSON.stringify({ repository: 'band/data', branch: 'main', path: 'playlist.json', token: 'test-token' }); }, setItem() {}, removeItem() {} },
+    window: { FUARTET_PLAYLIST_API: backend === 'cloud' ? 'https://worker.example' : '', addEventListener: (name, callback) => { events[name] = callback; }, print() { printCalls++; }, scrollTo() {} },
+    localStorage: { getItem() {}, setItem() {} }, sessionStorage: { getItem(key) { if (key === 'fuartet-session') return 'session'; }, setItem() {}, removeItem() {} },
     TextEncoder, TextDecoder, Uint8Array, atob, btoa,
     navigator: {}, crypto: webcrypto, requestAnimationFrame() {}, confirm: () => true,
     getComputedStyle: () => ({ paddingTop: '45', paddingBottom: '45' }),
     fetch: async (url, options) => {
-      if (backend === 'github') {
-        if (url === '/playlist/default-repertoire.json') return { ok: true, json: async () => ({ songs: [] }) };
-        if (options.method === 'PUT') {
-          const body = JSON.parse(options.body);
-          assert.equal(body.sha, `sha-${saved.revision}`);
-          saved = JSON.parse(Buffer.from(body.content, 'base64').toString('utf8'));
-          return { ok: true, json: async () => ({ content: { sha: `sha-${saved.revision}` } }) };
+      if (backend === 'cloud') {
+        assert.ok(url.startsWith('https://worker.example/api/'));
+        if (url.endsWith('/login')) {
+          assert.deepEqual(JSON.parse(options.body), { password: 'shared-password' });
+          return { ok: true, json: async () => ({ token: 'session' }) };
         }
-        return { ok: true, json: async () => ({ type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify(saved)).toString('base64'), sha: `sha-${saved.revision}` }) };
+        assert.equal(options.headers.Authorization, 'Bearer session');
       }
       if (url.endsWith('/session')) return { ok: true, json: async () => ({ authenticated: true }) };
       if (options.method === 'PUT') saved = { ...JSON.parse(options.body), revision: saved.revision + 1 };
       return { ok: true, json: async () => structuredClone(saved) };
     },
   });
-  vm.runInContext(readFileSync(new URL('../playlist/github-storage.js', import.meta.url), 'utf8'), context);
   vm.runInContext(readFileSync(new URL('../playlist/app.js', import.meta.url), 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));
   const state = () => JSON.parse(vm.runInContext('JSON.stringify(data)', context));
@@ -118,10 +115,10 @@ for (const backend of ['local', 'github']) test(`Pauzy a přídavek (${backend})
   nodes['add-break'].onclick(); nodes.addEncore.onclick(); nodes['add-song'].onclick();
   assert.equal(state().songs.length, 300);
   assert.match(nodes.message.textContent, /300 položek/);
-  if (backend === 'github') {
+  if (backend === 'cloud') {
     await nodes.logout.onclick();
     assert.equal(nodes.login.hidden, false);
-    nodes.password.value = 'renewed-token';
+    nodes.password.value = 'shared-password';
     const submitter = {};
     await nodes['login-form'].onsubmit({ preventDefault() {}, submitter });
     assert.equal(submitter.disabled, false);

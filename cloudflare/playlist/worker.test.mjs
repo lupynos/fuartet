@@ -2,6 +2,25 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import worker from './worker.mjs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { initialize } from './worker.mjs';
+
+test('Import JSON do D1 zachová repertoár a nelze jej opakovat se starou revizí', async () => {
+  const db = database();
+  try {
+    await initialize(db);
+    const path = name => fileURLToPath(new URL('../../' + name, import.meta.url));
+    const sql = execFileSync(process.execPath, [path('scripts/playlist-import.mjs'), path('docs/playlist-state.example.json'), '0'], { encoding: 'utf8' });
+    assert.equal((await db.prepare(sql).first()).revision, 1);
+    assert.equal(await db.prepare(sql).first(), null);
+    await initialize(db);
+    const row = await db.prepare('SELECT data FROM playlist_state WHERE id = 1').first();
+    const state = JSON.parse(row.data);
+    assert.equal(state.revision, 1);
+    assert.ok(state.repertoire.some(song => song.name === "Who's Waiting"));
+  } finally { db.close(); }
+});
 
 // Run the actual SQL against SQLite rather than mirror the storage implementation.
 function database() {

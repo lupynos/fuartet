@@ -207,7 +207,6 @@ class PlaylistHandler(BaseHTTPRequestHandler):
                 return self.reply(302, b'', 'text/plain', {'Location': '/playlist/'})
             assets = {'/playlist/': ('index.html', 'text/html'),
                       '/playlist/config.js': ('config.js', 'text/javascript'),
-                      '/playlist/github-storage.js': ('github-storage.js', 'text/javascript'),
                       '/playlist/app.css': ('app.css', 'text/css'),
                       '/playlist/app.js': ('app.js', 'text/javascript')}
             if self.command != 'GET' or route not in assets:
