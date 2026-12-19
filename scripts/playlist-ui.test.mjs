@@ -16,13 +16,14 @@ class Element {
   querySelectorAll() { return this.children.flatMap(child => child.className === 'row-actions' ? child.children : child.querySelectorAll()); }
 }
 
-for (const backend of ['local', 'cloud']) test(`Pauzy a přídavek (${backend}): vložení, přesuny, výběr části, tisk a uložení`, async () => {
+for (const scenario of ['TXT editor', 'Pauzy a přídavek'])
+for (const backend of ['local', 'cloud']) test(`${scenario} (${backend})`, async () => {
   const html = readFileSync(new URL('../playlist/index.html', import.meta.url), 'utf8');
   const nodes = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, new Element()]));
   nodes.destination.value = 'main';
   nodes.app.hidden = true;
   const events = {};
-  let printCalls = 0;
+  let printCalls = 0, conflict = false;
   const track = { id: 'source', name: 'Skladba', bpm: 120, note: 'Sólo' };
   let saved = { revision: 0, title: 'Koncert', repertoire: [track], songs: [{ ...track, id: 'first' }] };
   const context = vm.createContext({
@@ -42,13 +43,78 @@ for (const backend of ['local', 'cloud']) test(`Pauzy a přídavek (${backend}):
         assert.equal(options.headers.Authorization, 'Bearer session');
       }
       if (url.endsWith('/session')) return { ok: true, json: async () => ({ authenticated: true }) };
+      if (options.method === 'PUT' && conflict) return {ok:false,status:409,json:async () => ({error:'Novější verze'})};
       if (options.method === 'PUT') saved = { ...JSON.parse(options.body), revision: saved.revision + 1 };
       return { ok: true, json: async () => structuredClone(saved) };
     },
   });
   vm.runInContext(readFileSync(new URL('../playlist/app.js', import.meta.url), 'utf8'), context);
+  vm.runInContext(readFileSync(new URL('../playlist/text-editor.js', import.meta.url), 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));
   const state = () => JSON.parse(vm.runInContext('JSON.stringify(data)', context));
+  if (scenario === 'TXT editor') {
+    const txt = name => nodes['txt-' + name];
+    const type = value => { txt('input').value = value; txt('input').oninput(); };
+    txt('open').onclick();
+    assert.match(txt('input').value, /# PLAYLIST\nSkladba/);
+    type('Skladb\n+\n+\nSkladba | 401');
+    assert.ok(txt('review').disabled);
+    assert.equal(txt('errors').children.length, 3);
+    assert.equal(txt('errors').children[0].children[2].textContent, 'Použít Skladba');
+    txt('library').onclick();
+    type('Skladba\n skladba ');
+    assert.ok(txt('review').disabled);
+    type('Nová | 90');
+    txt('review').onclick();
+    assert.ok(txt('save').disabled);
+    txt('delete').checked = true;
+    txt('delete').onchange();
+    assert.equal(txt('save').disabled, false);
+    txt('back').onclick();
+    txt('all').onclick();
+    const draft = '# KONCERT\nJazz\n# PLAYLIST\nskladba | sólo\n- 15 minut\n+\nSkladba | 140 | ~\n+ Nová\n# REPERTOÁR\nSkladba | 100 | původní';
+    type(draft);
+    nodes.txt.onkeydown({ctrlKey:true,key:'s',preventDefault() {}});
+    assert.equal(txt('preview').hidden, false);
+    assert.equal(txt('save').disabled, false);
+    assert.match(txt('diff').textContent, /Jazz/);
+    assert.equal(saved.revision, 0);
+    conflict = true;
+    await txt('save').onclick();
+    assert.equal(txt('input').value, draft);
+    assert.equal(txt('info').textContent, 'Novější verze');
+    assert.equal(state().title, 'Koncert');
+    conflict = false;
+    await txt('save').onclick();
+    assert.equal(saved.title, 'Jazz');
+    assert.equal(nodes.txt.open, true);
+    assert.equal(txt('edit').hidden, false);
+    assert.equal(txt('review').hidden, false);
+    assert.match(txt('info').textContent, /uložené/);
+    assert.match(txt('input').value, /# REPERTOÁR/);
+    txt('review').onclick();
+    assert.equal(txt('save').disabled, true);
+    assert.deepEqual(saved.songs.map(s => s.bpm), [100,'','',140,'']);
+    assert.deepEqual(saved.songs.map(s => s.note), ['sólo','15 minut','','','']);
+    assert.equal(saved.repertoire.length, 2);
+    assert.equal(saved.songs[0].id,'first');
+    const format = vm.runInContext('txtFormat',context);
+    const defaults = JSON.parse(readFileSync(new URL('../playlist/default-repertoire.json', import.meta.url))).songs;
+    const concert = {title:'Test', repertoire:defaults, songs:defaults.map((s,i) => ({...s,id:String(i),sourceId:s.id}))};
+    for (const mode of ['playlist','library','all']) {
+      const restored = format.parse(format.format(concert,mode,mode === 'all'),mode,concert);
+      assert.equal(restored.errors.length,0);
+      assert.deepEqual(JSON.parse(JSON.stringify(restored.next)),concert);
+    }
+    const special = structuredClone(saved);
+    special.songs[0].name = 'A | B';
+    special.songs[0].note = 'dva\nřádky | "text"';
+    special.repertoire[0].name = '= skladba';
+    const result = format.parse(format.format(special,'all',true),'all',special);
+    assert.equal(result.errors.length, 0);
+    assert.deepEqual(JSON.parse(JSON.stringify(result.next)), special);
+    return;
+  }
   nodes.edit.onclick();
   // Insert after the first track using its row action.
   nodes.songs.children[0].querySelectorAll()[2].onclick();

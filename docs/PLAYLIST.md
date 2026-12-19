@@ -65,3 +65,27 @@ Místní server zveřejňuje pouze soubory rozhraní a chráněné API. Soukromo
 Původní Node.js server lze ověřit přes `node --test scripts/playlist-server.test.mjs`. `node scripts/build.mjs` sestavuje veřejný statický web; k lokálnímu provozu playlistu není potřeba.
 
 `npm run test:playlist` spouští testy Node.js serveru i ovládání pauz a přídavku (vložení, přesuny, výběr části programu, tiskový obsah a uložení). `npm run test:playlist-cloud` ověřuje Cloudflare API včetně zachování typů položek při ukládání. Při nasazení této funkcionality aktualizujte také Cloudflare Worker: starší verze při ukládání typy položek odstraňuje.
+
+## TXT editor
+
+Playlist a Repertoár přijímají i holý seznam bez hlaviček. Text nahrazuje celý obsah zvoleného seznamu. Režim Vše vyžaduje obě hlavičky seznamů. Název koncertu lze vynechat spolu s jeho hlavičkou, pak se zachová původní.
+
+```text
+# KONCERT
+Jazz Club
+# PLAYLIST
+Hoax
+- 15 minut
+Nobody | 95 | potichu
++
+Hoax | sólo
+# REPERTOÁR
+Hoax | 130
+Nobody | 90 | intro
+```
+
+- V playlistu stačí název. Chybějící údaje se převezmou z repertoáru. Znak ~ výslovně vymaže údaj. Pro poznámku začínající číslem použij dva oddělovače, třeba Hoax || 2 takty.
+- Samostatné + znamená přídavek. Zápis + Název přidá novou skladbu i do repertoáru, = Název jen do koncertu. Pauzu lze zapsat samotnou pomlčkou.
+- Prázdné řádky a komentáře od // se neukládají. Pole obsahující svislítko nebo zalomení řádku lze zapsat jako řetězec JSON.
+- Kontrola porovná celý výsledek s poslední uloženou verzí včetně rozpracovaných grafických úprav. Přejmenování lze propojit v náhledu. Smazání z repertoáru se potvrzuje samostatně.
+- Stáhnout TXT uloží rozepsaný text. Pro přenos obou seznamů zvol Vše. Před potvrzeným zápisem se poslední známá uložená verze zálohuje v místním úložišti prohlížeče. Záloha se při dalším pokusu o zápis přepíše. Pro obnovu ji stáhni a načti v režimu Vše. TXT přenáší obsah bez interních ID a historie revizí.

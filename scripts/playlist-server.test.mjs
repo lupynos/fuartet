@@ -17,6 +17,7 @@ test('Přihlášení, sdílení, konflikty, ochrana dat a trvalé uložení', as
     assert.equal((await request('/.playlist-local/playlist.json')).status, 404);
     assert.equal((await request('/scripts/playlist-server.mjs')).status, 404);
     assert.equal((await request('/playlist/')).status, 200);
+    assert.equal((await request('/playlist/text-editor.js')).status, 200);
     assert.equal((await request('/api/login', 'POST', { password: 'wrong' })).status, 401);
     const login = await request('/api/login', 'POST', { password: 'test-only-password' });
     assert.equal(login.status, 200);

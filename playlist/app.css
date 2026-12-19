@@ -73,3 +73,18 @@
   #print-dialog #print-preview-frame{width:210mm;height:297mm;max-width:none;margin:0}
   #print-dialog #print-view{position:static;transform:none;box-shadow:none}
 }
+#txt{width:min(920px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(12px,3vw,26px);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px}
+#txt::backdrop{background:#0008}
+.txt-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+#txt-review,#txt-review[hidden]+#txt-close,#txt-save{margin-left:auto}
+#txt button{font-size:14px;padding:8px 10px}
+#txt summary{cursor:pointer}
+.txt-grid{display:grid;grid-template-columns:auto minmax(0,1fr);margin:14px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#txt-lines,#txt-input{font:16px/24px Consolas,monospace;padding:10px;margin:0;border:0;border-radius:0;white-space:pre}
+#txt-input{height:42dvh;min-height:180px;resize:vertical;outline-offset:-2px;overflow:auto}
+#txt-lines{height:0;min-height:100%;overflow:hidden;text-align:right;background:var(--soft);color:var(--muted)}
+#txt-errors,#txt-info{overflow-wrap:anywhere;color:var(--accent)}
+#txt-errors{max-height:22vh;overflow:auto}
+#txt-diff{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+#txt-delete{width:auto;min-height:0}
+#txt-renames select{max-width:100%}

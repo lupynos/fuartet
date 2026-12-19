@@ -208,6 +208,7 @@ class PlaylistHandler(BaseHTTPRequestHandler):
             assets = {'/playlist/': ('index.html', 'text/html'),
                       '/playlist/config.js': ('config.js', 'text/javascript'),
                       '/playlist/app.css': ('app.css', 'text/css'),
+                      '/playlist/text-editor.js': ('text-editor.js', 'text/javascript'),
                       '/playlist/app.js': ('app.js', 'text/javascript')}
             if self.command != 'GET' or route not in assets:
                 return self.error(404, 'Nenalezeno.')

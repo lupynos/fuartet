@@ -4,7 +4,7 @@ try { sessionStorage.removeItem('fuartet-github-session'); } catch {}
 let sessionToken = '';
 try { sessionToken = sessionStorage.getItem('fuartet-session') || ''; } catch {}
 function rememberSession(token = '') { sessionToken = token; try { if (token) sessionStorage.setItem('fuartet-session', token); else sessionStorage.removeItem('fuartet-session'); } catch {} }
-let data, mode = 'concert', dirty = false, busy = false, wakeLock;
+let storedState, txtDirty = false, data, mode = 'concert', dirty = false, busy = false, wakeLock;
 const pref = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 let fontSize = Number(pref('fuartet-font', '30'));
@@ -190,7 +190,7 @@ function addMarker(type, index = insertionIndex()) {
 }
 async function load() {
   $('app').inert = true;
-  try { const next = await api('playlist'); data = next; dirty = false; $('login').hidden = true; $('app').hidden = false; $('boot').hidden = true; message(); render(); }
+  try { const next = await api('playlist'); storedState = JSON.parse(JSON.stringify(next)); data = next; dirty = false; $('login').hidden = true; $('app').hidden = false; $('boot').hidden = true; message(); render(); }
   finally { $('app').inert = false; }
 }
 async function releaseWake() { if (wakeLock) { await wakeLock.release().catch(() => {}); wakeLock = null; } }
@@ -200,7 +200,7 @@ async function updateWake() {
   try { if (!wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; $('wake-status').textContent = 'Displej se může zhasnout podle nastavení zařízení.'; }); } $('wake-status').textContent = 'Koncertní režim · displej zůstává rozsvícený'; }
   catch { $('wake-status').textContent = 'Udržení displeje není dostupné. Upravte dobu zhasnutí v zařízení.'; }
 }
-$('login-form').onsubmit = async event => { event.preventDefault(); const submit = event.submitter; submit.disabled = true; $('login-error').textContent = ''; try { await api('login', 'POST', { password: $('password').value }); $('password').value = ''; if (data && dirty) { $('login').hidden = true; $('app').hidden = false; render(); message('Přihlášení obnoveno. Vaše neuložené úpravy zůstaly zachovány.'); } else await load(); } catch (error) { $('login-error').textContent = error.message; } finally { submit.disabled = false; } };
+$('login-form').onsubmit = async event => { event.preventDefault(); const submit = event.submitter; submit.disabled = true; $('login-error').textContent = ''; try { await api('login', 'POST', { password: $('password').value }); $('password').value = ''; if (data && (dirty || txtDirty)) { $('login').hidden = true; $('app').hidden = false; render(); if (txtDirty) $('txt').showModal(); message('Přihlášení obnoveno. Vaše neuložené úpravy zůstaly zachovány.'); } else await load(); } catch (error) { $('login-error').textContent = error.message; } finally { submit.disabled = false; } };
 for (const name of ['concert', 'edit', 'library']) $(name).onclick = () => { mode = name; message(); render(); };
 $('start-library').onclick = () => { mode = 'library'; render(); $('new-name').focus(); };
 $('title').oninput = () => { data.title = $('title').value; changed(); };
@@ -220,7 +220,7 @@ $('save').onclick = async () => {
   const snapshot = JSON.stringify(data);
   try {
     const saved = await api('playlist', 'PUT', JSON.parse(snapshot));
-    if (JSON.stringify(data) === snapshot) { data = saved; dirty = false; }
+    storedState = saved; if (JSON.stringify(data) === snapshot) { data = JSON.parse(JSON.stringify(saved)); dirty = false; }
     else { data.revision = saved.revision; data.updatedAt = saved.updatedAt; }
     status();
   } catch (error) { message(error.message); }
@@ -239,11 +239,11 @@ if ('ResizeObserver' in window) new ResizeObserver(scalePrintPreview).observe($(
 $('stage').onclick = () => { stage(true); window.scrollTo({ top: 0 }); };
 $('exit-stage').onclick = () => stage(false);
 document.addEventListener('keydown', event => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p' && data && !$('app').hidden) { event.preventDefault(); openPrintPreview(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p' && data && !document.getElementById('txt').open && !$('app').hidden) { event.preventDefault(); openPrintPreview(); }
   if (event.key === 'Escape') stage(false);
 });
 for (const [name, delta] of [['smaller', -2], ['larger', 2]]) $(name).onclick = () => { fontSize = Math.max(22, Math.min(48, fontSize + delta)); document.documentElement.style.setProperty('--font', `${fontSize}px`); store('fuartet-font', String(fontSize)); };
-window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
+window.addEventListener('beforeunload', event => { if (dirty || txtDirty) { event.preventDefault(); event.returnValue = ''; } });
 document.addEventListener('visibilitychange', updateWake);
 window.addEventListener('resize', () => { document.querySelectorAll('.song-title-input').forEach(fitTitle); scalePrintPreview(); });
 (async () => { try { const session = await api('session'); if (session.authenticated) await load(); else showLogin(); } catch (error) { showLogin(); $('login-error').textContent = error.message; } })();

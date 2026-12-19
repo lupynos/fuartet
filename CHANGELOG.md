@@ -4,6 +4,10 @@ Verze označují stav zdrojového kódu Git tagem. Datum vydání není potvrzen
 
 ## Nevydané změny
 
+## [3.4.0](https://github.com/lupynos/fuartet/compare/v3.3.0...v3.4.0) — 2026-12-19
+
+- TXT editor pro playlist, repertoár i oba seznamy současně. Kontroluje zápis, nabízí opravy a před uložením zobrazí změny. Podporuje import, export, místní zálohu a zkratku Ctrl+S.
+
 - Přihlášení společným heslem a ukládání aktuálního playlistu s repertoárem do Cloudflare D1. Číslo revize chrání souběžné úpravy. Pro přenos existujícího JSON je k dispozici jednorázový postup.
 
 ## [3.3.0](https://github.com/lupynos/fuartet/compare/v3.2.2...v3.3.0) — 2026-12-06

@@ -6,9 +6,10 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#f4f0e7">
   <title>Playlist · fuARTet</title>
-  <link rel="stylesheet" href="/playlist/app.css">
+  <link rel="stylesheet" href="/playlist/app.css?v=3.4.0">
   <script src="/playlist/config.js" defer></script>
-  <script src="/playlist/app.js" defer></script>
+  <script src="/playlist/app.js?v=3.4.0" defer></script>
+  <script src="/playlist/text-editor.js?v=3.4.0" defer></script>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="/playlist/" aria-label="fuARTet playlist">fu<span>ART</span>et <small>/ playlist</small></a><span class="local-label">PRO KAPELU</span></header>
@@ -26,7 +27,7 @@
     </section>
     <section id="app" hidden>
       <div class="toolbar">
-        <div class="tabs" aria-label="Zobrazení"><button id="concert" aria-pressed="true">Koncert</button><button id="edit" aria-pressed="false">Upravit</button><button id="library" aria-pressed="false">Repertoár</button></div>
+        <div class="tabs" aria-label="Zobrazení"><button id="concert" aria-pressed="true">Koncert</button><button id="edit" aria-pressed="false">Upravit</button><button id="library" aria-pressed="false">Repertoár</button><button id="txt-open" aria-haspopup="dialog">TXT editor</button></div>
         <div class="display-tools"><button id="smaller" aria-label="Zmenšit písmo">A−</button><button id="larger" aria-label="Zvětšit písmo">A+</button><button id="theme">Tmavý režim</button><button id="logout">Odhlásit</button></div>
       </div>
       <div class="syncbar"><span id="status" role="status">Načítání…</span><div><button id="print" type="button">Tisk</button><button id="stage">Na pódium ↗</button><button id="reload">Načíst změny</button><button id="save" class="primary" disabled>Uložit</button></div></div>
@@ -48,6 +49,28 @@
         <form id="repertoire-form" class="song-form"><label>Název skladby<input id="new-name" maxlength="200" required></label><label>BPM<input id="new-bpm" type="number" min="20" max="400" inputmode="numeric" placeholder="—"></label><label class="wide">Výchozí poznámka<input id="new-note" maxlength="1000" placeholder="Např. začíná basa, sólo saxofon…"></label><button class="primary" type="submit">Přidat skladbu</button></form>
         <div id="repertoire-list"></div>
       </section>
+      <dialog id="txt" aria-label="TXT editor">
+        <div class="txt-bar"><strong>TXT editor</strong><button class="primary" id="txt-review" aria-keyshortcuts="Control+S Meta+S" title="Zkontrolovat změny před uložením (Ctrl+S)">Uložit…</button><button id="txt-close">Zavřít</button></div>
+        <p id="txt-info" role="status"></p>
+        <div id="txt-edit">
+          <div class="tabs txt-bar"><button id="txt-playlist">Playlist</button><button id="txt-library">Repertoár</button><button id="txt-all">Vše</button></div>
+          <p id="txt-hint"></p>
+          <details><summary>Pravidla zápisu a zkratky</summary>
+            <p>Každý řádek je jedna skladba. Piš název, <code>Hoax | 130 | sólo</code> nebo jen <code>Hoax | sólo</code>. V playlistu se chybějící údaje doplní z repertoáru. Znak <code>~</code> údaj vymaže. V repertoáru prázdné pole znamená prázdnou hodnotu.</p>
+            <p>Pro pauzu napiš <code>-</code> nebo <code>- 15 minut</code>, pro přídavek <code>+</code>. Funguje i <code>--- PAUZA | 15 minut</code> a <code>--- PŘÍDAVEK</code>. Řádky od <code>//</code> se ignorují.</p>
+            <p>Pro novou skladbu v playlistu použij <code>+ Název</code> (přidá se i do repertoáru) nebo <code>= Název</code> (jen pro tento koncert). Speciální text lze zapsat v uvozovkách jako JSON, například <code>"A | B"</code>. V režimu Vše zachovej obě sekce.</p>
+          </details>
+          <div class="txt-grid"><pre id="txt-lines" aria-hidden="true"></pre><textarea id="txt-input" wrap="off" spellcheck="false" aria-label="Text skladeb"></textarea></div>
+          <div id="txt-errors" aria-live="polite"></div>
+          <div class="txt-bar"><button id="txt-copy">Kopírovat vše</button><button id="txt-download">Stáhnout TXT</button><button id="txt-import">Načíst TXT</button><input id="txt-file" type="file" accept=".txt,text/plain" hidden><button id="txt-reset">Vrátit původní obsah</button><button id="txt-backup">Stáhnout zálohu</button></div>
+        </div>
+        <div id="txt-preview" hidden>
+          <h2>Změny oproti uložené verzi</h2>
+          <div id="txt-renames"></div><pre id="txt-diff"></pre>
+          <label id="txt-delete-label"><input type="checkbox" id="txt-delete"> Potvrzuji smazání uvedených skladeb z repertoáru</label>
+          <div class="txt-bar"><button id="txt-back">Zpět do editoru</button><button id="txt-save" class="primary">Potvrdit a uložit do DB</button></div>
+        </div>
+      </dialog>
       <dialog id="print-dialog" class="print-dialog" aria-labelledby="print-heading">
         <div class="print-dialog-heading"><h2 id="print-heading">Náhled tisku</h2><button id="print-close" type="button" aria-label="Zavřít náhled tisku">Zavřít</button></div>
         <div class="print-layout">

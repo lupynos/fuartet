@@ -106,7 +106,7 @@ export function createPlaylistServer({ directory = path.join(root, '.playlist-lo
         return json(404, { error: 'Nenalezeno.' });
       }
       if (url.pathname === '/' || url.pathname === '/playlist') { res.writeHead(302, { Location: '/playlist/' }); return res.end(); }
-      const assets = { '/playlist/': ['index.html', 'text/html'], '/playlist/config.js': ['config.js', 'text/javascript'], '/playlist/app.css': ['app.css', 'text/css'], '/playlist/app.js': ['app.js', 'text/javascript'] };
+      const assets = { '/playlist/': ['index.html', 'text/html'], '/playlist/config.js': ['config.js', 'text/javascript'], '/playlist/app.css': ['app.css', 'text/css'], '/playlist/text-editor.js': ['text-editor.js', 'text/javascript'], '/playlist/app.js': ['app.js', 'text/javascript'] };
       const asset = assets[url.pathname];
       if (!asset || req.method !== 'GET') { res.writeHead(404); return res.end('Nenalezeno'); }
       res.writeHead(200, { 'Content-Type': asset[1] + '; charset=utf-8' }); res.end(readFileSync(path.join(root, 'playlist', asset[0])));
